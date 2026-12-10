@@ -29,3 +29,27 @@ class BST:
             else:
                 current.value = value
                 return
+    def search (self, key):
+            current = self.root
+            while current is not None:
+                if key == current.key:
+                    return current.value
+                if key < current.key:
+                    current = current.left
+                else:
+                    current = current.right
+                return None
+            
+        def inorder(self):
+            result = []
+    
+            def _traverse(node):
+                if node is None:
+                    return
+                _traverse(node.left)
+                result.append(node.value)
+                _traverse(node.right)
+    
+            _traverse(self.root)
+            return result
+    
