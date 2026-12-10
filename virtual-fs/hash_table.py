@@ -73,3 +73,23 @@ class HashTable:
         for bucket in self._buckets:
             for k, v in bucket:
                 yield k, v
+
+    def max_chain_length(self):
+        longest = 0
+        for head in self._buckets:
+            length = 0
+            node = head
+            while node is not None:
+                length += 1
+                node = node.next
+            longest = max(longest, length)
+        return longest
+
+    def keys(self):
+        result = []
+        for head in self._buckets:
+            node = head
+            while node is not None:
+                result.append(node.key)
+                node = node.next
+        return result
