@@ -52,4 +52,33 @@ class BST:
     
             _traverse(self.root)
             return result
-    
+
+            def delete(self, key):
+        self.root = self._delete_rec(self.root, key)
+
+    def _delete_rec(self, node, key):
+        if node is None:
+            return None
+
+        if key < node.key:
+            node.left = self._delete_rec(node.left, key)
+        elif key > node.key:
+            node.right = self._delete_rec(node.right, key)
+        else:
+            # Kasus 1 & 2: 0 anak atau 1 anak
+            if node.left is None:
+                return node.right
+            if node.right is None:
+                return node.left
+
+            # Kasus 3: 2 anak -> ambil successor terkecil di subtree kanan
+            successor = node.right
+            while successor.left is not None:
+                successor = successor.left
+
+            node.key = successor.key
+            node.value = successor.value
+            node.right = self._delete_rec(node.right, successor.key)
+
+        return node
+
