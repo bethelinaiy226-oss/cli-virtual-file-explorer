@@ -10,6 +10,17 @@ class BST:
     def __init__(self):
         self.root = None
 
+    def _find_node(self, key):
+        current = self.root
+        while current is not None:
+            if key == current.key:
+                return current
+            if key < current.key:
+                current = current.left
+            else:
+                current = current.right
+        return None
+
     def insert(self, key, value):
         new_node = BSTNode(key, value)
         if self.root is None:
@@ -32,55 +43,62 @@ class BST:
                 return False
 
     def search(self, key):
+        node = self._find_node(key)
+        return node.value if node is not None else None
+
+    def inorder(self):
+        result = []
+        stack = []
         current = self.root
-        while current is not None:
-            if key == current.key:
-                return current.value
+
+        while current is not None or stack:
+            while current is not None:
+                stack.append(current)
+                current = current.left
+            current = stack.pop()
+            result.append(current.value)
+            current = current.right
+
+        return result
+
+    def delete(self, key):
+        parent = None
+        current = self.root
+
+        while current is not None and current.key != key:
+            parent = current
             if key < current.key:
                 current = current.left
             else:
                 current = current.right
-        return None
 
-    def inorder(self):
-        result = []
-
-        def _traverse(node):
-            if node is None:
-                return
-            _traverse(node.left)
-            result.append(node.value)
-            _traverse(node.right)
-
-        _traverse(self.root)
-        return result
-
-    def delete(self, key):
-        if self.search(key) is None:
+        if current is None:
             return False
-        self.root = self._delete_rec(self.root, key)
-        return True
 
-    def _delete_rec(self, node, key):
-        if node is None:
-            return None
+        # Kasus 0 atau 1 anak
+        if current.left is None or current.right is None:
+            child = current.left if current.left is not None else current.right
+            if parent is None:
+                self.root = child
+            elif parent.left is current:
+                parent.left = child
+            else:
+                parent.right = child
+            return True
 
-        if key < node.key:
-            node.left = self._delete_rec(node.left, key)
-        elif key > node.key:
-            node.right = self._delete_rec(node.right, key)
+        # Kasus 2 anak: cari inorder successor (nilai terkecil di subtree kanan)
+        succ_parent = current
+        successor = current.right
+        while successor.left is not None:
+            succ_parent = successor
+            successor = successor.left
+
+        current.key = successor.key
+        current.value = successor.value
+
+        if succ_parent is current:
+            succ_parent.right = successor.right
         else:
-            if node.left is None:
-                return node.right
-            if node.right is None:
-                return node.left
+            succ_parent.left = successor.right
 
-            successor = node.right
-            while successor.left is not None:
-                successor = successor.left
-
-            node.key = successor.key
-            node.value = successor.value
-            node.right = self._delete_rec(node.right, successor.key)
-
-        return node
+        return True
