@@ -1,3 +1,4 @@
+from collections import deque
 class BSTNode:
     def __init__(self, key, value):
         self.key = key
@@ -102,3 +103,22 @@ class BST:
             succ_parent.left = successor.right
 
         return True
+    
+    def height(self):
+        if self.root is None:
+            return 0
+
+        queue = deque([self.root])
+        height = 0
+
+        while queue:
+            level_size = len(queue)
+            for _ in range(level_size):
+                node = queue.popleft()
+                if node.left is not None:
+                    queue.append(node.left)
+                if node.right is not None:
+                    queue.append(node.right)
+            height += 1
+
+        return height

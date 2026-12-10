@@ -72,4 +72,31 @@ assert bst4.search("tidakada.txt") is None
 assert bst4.inorder() == []
 
 print("Test empty BST: PASS")
+
+# TEST 7: HEIGHT
+b_height = BST()
+assert b_height.height() == 0  # BST kosong
+
+b_height.insert("m.txt", "M")
+assert b_height.height() == 1  # Hanya root
+
+b_height.insert("b.txt", "B")
+b_height.insert("z.txt", "Z")
+assert b_height.height() == 2  # Root + 1 level anak
+
+b_height.insert("a.txt", "A")
+assert b_height.height() == 3  # Jalur terpanjang m -> b -> a (3 node)
+
+print("Test height: PASS")
+
+# TEST 8: SKEWED BST HEIGHT
+bst_skewed = BST()
+bst_skewed.insert("a", "A")
+bst_skewed.insert("b", "B")
+bst_skewed.insert("c", "C")
+bst_skewed.insert("d", "D")
+
+assert bst_skewed.height() == 4
+
+print("Test skewed BST height: PASS")
 print("\nSemua pengujian berhasil!")
