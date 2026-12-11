@@ -1,0 +1,8 @@
+=== Eksperimen 1: BST, n = 1000 nama ===
+log2(n) = 10.0  (tinggi ideal ~ 10)
+Urutan     | Tinggi  | Rata2 node/insert  | Rata2 node/search  | Search terburuk
+terurut    | 1000    | 499.5              | 500.5              | 1000        
+acak(avg20) | 22.4    | 11.0               | 12.0               | 22.4        
+tinggi acak min/max: 20 / 26
+total node dikunjungi saat 1000 insert: terurut=499500, acak=10957
+
