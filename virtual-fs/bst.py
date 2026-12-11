@@ -1,5 +1,4 @@
-from collections import deque
-class BSTNode:
+class _BSTNode:
     def __init__(self, key, value):
         self.key = key
         self.value = value
@@ -10,115 +9,110 @@ class BSTNode:
 class BST:
     def __init__(self):
         self.root = None
+        self._size = 0
+        self.last_visited = 0      # jumlah node yang dikunjungi operasi terakhir
 
-    def _find_node(self, key):
-        current = self.root
-        while current is not None:
-            if key == current.key:
-                return current
-            if key < current.key:
-                current = current.left
-            else:
-                current = current.right
-        return None
+    def __len__(self):
+        return self._size
 
-    def insert(self, key, value):
-        new_node = BSTNode(key, value)
-        if self.root is None:
-            self.root = new_node
-            return True
-
-        current = self.root
-        while True:
-            if key < current.key:
-                if current.left is None:
-                    current.left = new_node
-                    return True
-                current = current.left
-            elif key > current.key:
-                if current.right is None:
-                    current.right = new_node
-                    return True
-                current = current.right
-            else:
-                return False
-
-    def search(self, key):
-        node = self._find_node(key)
-        return node.value if node is not None else None
-
-    def inorder(self):
-        result = []
-        stack = []
-        current = self.root
-
-        while current is not None or stack:
-            while current is not None:
-                stack.append(current)
-                current = current.left
-            current = stack.pop()
-            result.append(current.value)
-            current = current.right
-
-        return result
-
-    def delete(self, key):
+    # ---------- pencarian dasar ----------
+    def _locate(self, key):
+        """Return (parent, node); node None jika key tidak ada."""
+        self.last_visited = 0
         parent = None
-        current = self.root
+        node = self.root
+        while node is not None:
+            self.last_visited += 1
+            if key == node.key:
+                return parent, node
+            parent = node
+            node = node.left if key < node.key else node.right
+        return parent, None
 
-        while current is not None and current.key != key:
-            parent = current
-            if key < current.key:
-                current = current.left
-            else:
-                current = current.right
+    def search(self, key, default=None):
+        _, node = self._locate(key)
+        return default if node is None else node.value
 
-        if current is None:
+    def contains(self, key):
+        return self._locate(key)[1] is not None
+
+    # ---------- insert ----------
+    def insert(self, key, value):
+        """True jika disisipkan, False jika key sudah ada."""
+        parent, node = self._locate(key)
+        if node is not None:
+            return False
+        new_node = _BSTNode(key, value)
+        if parent is None:
+            self.root = new_node
+        elif key < parent.key:
+            parent.left = new_node
+        else:
+            parent.right = new_node
+        self._size += 1
+        return True
+
+    # ---------- delete ----------
+    def delete(self, key):
+        """True jika berhasil, False jika key tidak ada."""
+        parent, node = self._locate(key)
+        if node is None:
             return False
 
-        # Kasus 0 atau 1 anak
-        if current.left is None or current.right is None:
-            child = current.left if current.left is not None else current.right
-            if parent is None:
-                self.root = child
-            elif parent.left is current:
-                parent.left = child
-            else:
-                parent.right = child
-            return True
+        if node.left is not None and node.right is not None:
+            # dua anak: salin isi successor (min subtree kanan), lalu hapus successor
+            succ_parent, succ = node, node.right
+            while succ.left is not None:
+                succ_parent, succ = succ, succ.left
+            node.key, node.value = succ.key, succ.value
+            parent, node = succ_parent, succ
 
-        # Kasus 2 anak: cari inorder successor (nilai terkecil di subtree kanan)
-        succ_parent = current
-        successor = current.right
-        while successor.left is not None:
-            succ_parent = successor
-            successor = successor.left
-
-        current.key = successor.key
-        current.value = successor.value
-
-        if succ_parent is current:
-            succ_parent.right = successor.right
-        else:
-            succ_parent.left = successor.right
-
+        child = node.left if node.left is not None else node.right
+        self._replace_child(parent, node, child)
+        self._size -= 1
         return True
-    
+
+    def _replace_child(self, parent, old, new):
+        if parent is None:
+            self.root = new
+        elif parent.left is old:
+            parent.left = new
+        else:
+            parent.right = new
+
+    # ---------- traversal ----------
+    def inorder(self):
+        """List (key, value) terurut naik berdasarkan key."""
+        result = []
+        stack = []
+        node = self.root
+        while stack or node is not None:
+            while node is not None:
+                stack.append(node)
+                node = node.left
+            node = stack.pop()
+            result.append((node.key, node.value))
+            node = node.right
+        return result
+
+    # ---------- helper tes & eksperimen ----------
     def height(self):
+        """Jumlah level (pohon kosong = 0, satu node = 1)."""
         if self.root is None:
             return 0
+        best = 0
+        stack = [(self.root, 1)]
+        while stack:
+            node, depth = stack.pop()
+            best = max(best, depth)
+            if node.left is not None:
+                stack.append((node.left, depth + 1))
+            if node.right is not None:
+                stack.append((node.right, depth + 1))
+        return best
 
-        queue = deque([self.root])
-        height = 0
-
-        while queue:
-            level_size = len(queue)
-            for _ in range(level_size):
-                node = queue.popleft()
-                if node.left is not None:
-                    queue.append(node.left)
-                if node.right is not None:
-                    queue.append(node.right)
-            height += 1
-
-        return height
+    def validate(self):
+        keys = [k for k, _ in self.inorder()]
+        assert len(keys) == self._size, "ukuran tidak cocok"
+        for i in range(1, len(keys)):
+            assert keys[i - 1] < keys[i], "urutan inorder salah"
